@@ -24,6 +24,30 @@
           "value": "该计算给出一族具体代数在每种元数下的群函子，并刻画了标量单位根及控制图置换在系数环的不同部分变化的幂等元。"
         }
       },
+      "review": {
+        "boundary_cases": "Arity two, the singleton digraph, zero rings, disconnected coefficient rings, nonreduced coefficient rings and fields of arbitrary characteristic are covered.",
+        "correspondence": {
+          "conclusion": "The classification is a group equivalence with the stated basis action and convolution. It is natural under entrywise base change, and the tensor-product algebra represents the underlying points naturally.",
+          "correspondence": "Expanding in the paired basis gives the Lean coordinate block. The inverse-index condition on the matrix gives the forward action on basis vectors. The partition, convolution, map on points and representing algebra agree in the English manuscript, Chinese registration and Lean target.",
+          "definitions": "The natural basis is indexed by V ⊕ V. Coordinate products and the paired block give the multilinear product. The automorphism subgroup consists of all linear equivalences preserving it. Directed graph automorphisms preserve and reflect the vertex relation.",
+          "hypotheses": "The graph is finite, nonempty, strongly connected and loopless, the arity is at least two and K is a field. The point rings are all commutative K-algebras.",
+          "reviewer": "site-review-OdVQOaiXadh9zL62n276L4v8ha-lYRCSvEss-fRwNI0",
+          "scope": "This registration covers the automorphism functor of the specified unweighted paired construction within Question 43's second interrogative. The first interrogative has its own embedding record. The general graph, universality and other-construction realizability questions extend beyond this specialization.",
+          "source_statement": "Evolution algebras: a survey of results and a list of open problems, arXiv:2610.22248v1, §2.2.6, printed and PDF page 26, Question 43, second interrogative. The paired binary multiplication is equation (3) in Theorem 10, printed and PDF page 10. The fixed TrureTuring problem dossier states the paired specialization."
+        },
+        "dependencies": "The frozen target uses Mathlib alone. The source provenance is the published survey, its cited embedding and binary scheme literature, and the pinned paired TrureTuring dossier. The proof adapter imports PairedDigraphAutomorphismFunctor from that pin.",
+        "domains": "The Lean statement quantifies vertex, field and point types in separate universes. All point rings and all maps in each chosen point universe are included.",
+        "evidence": {
+          "audit_sha256": "861fe8d3a51d517ad13c488bb626f06352dd3185796f6d9b7ed06fa5d3875617",
+          "owner_pull_request": 1,
+          "proposal_sha256": "55178ebb5264795585357dd85bd6d68557f2ca787f91cbb133546bfe8a6e5f52"
+        },
+        "nonvacuity": "A singleton loopless digraph supplies a graph for every arity and field. The identity parameters give actual automorphisms and coordinate points for every coefficient algebra.",
+        "preparer": "site-publication-0d5a0ef5fb1e6fe467b45777e78d2bf1eef4046f",
+        "reviewer": "site-review-OdVQOaiXadh9zL62n276L4v8ha-lYRCSvEss-fRwNI0",
+        "source_sha256": "9be91c35d27044510aba30a0ce79f853ad06c2f947edae0c0a49470613184258",
+        "target_digest": "20a8e213a0dcb1872d0dc8b4efcb7b5c2babf64568683b4e5fb148022e7de063"
+      },
       "source": {
         "authors": [
           "Ivan Kaygorodov",
@@ -36,7 +60,7 @@
         "revision": "0d5a0ef5fb1e6fe467b45777e78d2bf1eef4046f",
         "sha256": "9be91c35d27044510aba30a0ce79f853ad06c2f947edae0c0a49470613184258"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "20a8e213a0dcb1872d0dc8b4efcb7b5c2babf64568683b4e5fb148022e7de063"
     }
   }
