@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A singleton loopless graph satisfies reachability by the reflexive path. Arity two and fields of any characteristic are included.",
+      "clause": "graph-field-arity",
+      "conclusion": "The classification data exist for each graph, arity and field.",
+      "definitions": "E v w is the edge v to w, and Relation.ReflTransGen E v w is directed reachability.",
+      "dependencies": "Lean Fintype, Field and reflexive transitive closure give the graph and field hypotheses.",
+      "hypotheses": "Fintype and Nonempty give a finite nonempty graph. The decidability instances are available on finite carriers classically. Irreflexivity, reachability for every ordered pair and 2 ≤ m occur explicitly.",
+      "nonvacuity": "A singleton and the graph with two vertices joined in both directions give examples. The field and arity quantifiers apply already to each of these graphs.",
+      "quantifiers": "V, the edge relation E, the natural-number arity m and the field K are universally quantified with independent vertex, field and point universes.",
+      "scope_and_credit": "The graph hypotheses come from the binary construction in the survey's Theorem 10 and the arity range comes from the pinned specialization of Question 43.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "In arity two the constant products are exactly equation (3) of Theorem 10 with the second basis renamed. Over the zero ring the module has one element.",
+      "clause": "paired-multilinear-product",
+      "conclusion": "The formula gives the symmetric multilinear scalar extension of the displayed structure constants.",
+      "definitions": "The two summands of V ⊕ V index e and f. The coordinate products collect exactly the contributions from constant basis tuples. The first-copy output at w adds the terms for e_w, f_w and each edge v to w. The second-copy output at w equals the constant e_w term.",
+      "dependencies": "Coordinate functions on the finite sum type identify the module with the free paired module after base change.",
+      "hypotheses": "The coordinate operations use a commutative ring with the finite vertex and finite arity indexing from the target.",
+      "nonvacuity": "For the singleton loopless graph the two constant products have coordinate vectors (1,1) and (1,0), giving independent vectors over a field.",
+      "quantifiers": "The same product formula takes any Fin m-indexed tuple over each commutative K-algebra.",
+      "scope_and_credit": "Kaygorodov, Martín González and Viruel give the binary paired multiplication. The frozen TrureTuring dossier specifies the same construction on m input slots.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The identity always belongs to both groups. The definition permits coefficient rings with idempotents, nilpotents or one element.",
+      "clause": "actual-automorphisms",
+      "conclusion": "The classification concerns the full group of actual linear automorphisms and the actual permutation group of the given digraph.",
+      "definitions": "KMVPairedAut is the subgroup of all R-linear equivalences preserving the product. KMVGraphAut is the edge-preserving permutation subgroup with function composition. KMVPairedMatrix takes matrices in the paired coordinate basis.",
+      "dependencies": "Lean LinearEquiv, Subgroup, Equiv.Perm and LinearMap.toMatrix' encode these groups and their matrices.",
+      "hypotheses": "Every commutative K-algebra carries the scalar-extended product and a paired free module.",
+      "nonvacuity": "For two vertices with both opposite arrows, the swap is an actual graph automorphism and has its paired action.",
+      "quantifiers": "The subgroup membership condition is tested on every input tuple. Each graph permutation must preserve and reflect every directed edge.",
+      "scope_and_credit": "The underlying group-functor viewpoint is the survey's automorphism-group-scheme definition. Elduque and Labra's Theorem 3.2 provides the binary perfect-algebra precedent.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For m = 2 the root is 1. Over a connected nonzero ring the partition picks one permutation. Over a product ring the choice can vary by factor.",
+      "clause": "root-partition-action",
+      "conclusion": "The MulEquiv gives unique parameters for every automorphism and has the prescribed two-copy basis action.",
+      "definitions": "KMVPairedParameters uses rootsOfUnity (m - 1) R and CompleteOrthogonalIdempotents indexed by the graph group. In row i and column j, the inverse permutation test j = σ⁻¹(i) selects exactly the terms whose image of the j-th basis vector has i-th coordinate.",
+      "dependencies": "Mathlib rootsOfUnity and CompleteOrthogonalIdempotents give the parameter subtype. The pinned ring declarations automorphismMulEquiv and actionAut_matrix give the classification and its matrix.",
+      "hypotheses": "The point ring only has the CommRing and Algebra K R instances.",
+      "nonvacuity": "The unit root and the partition supported at the identity give the identity automorphism for every point ring.",
+      "quantifiers": "For each commutative K-algebra R, the equivalence is defined on every admissible pair, and its matrix formula holds for every row and column.",
+      "scope_and_credit": "The ring-valued classification for this fixed paired family is verified in the pinned TrureTuring modules.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One-point partitions at σ and τ compose to the one-point partition at στ.",
+      "clause": "parameter-convolution",
+      "conclusion": "Parameter multiplication is the displayed convolution and corresponds to composition of the linear equivalences.",
+      "definitions": "The scalar multiplies in R. The summand with second index σ⁻¹υ is exactly the term with ordered product σ times τ equal to υ.",
+      "dependencies": "The pinned ring theorem parameter_mul supplies the formula. Its pair multiplication uses graph-group composition.",
+      "hypotheses": "The multiplication is on the complete orthogonal partitions and roots in the group supplied by parameterGroup.",
+      "nonvacuity": "The multiplication formula determines the product on all partitions, including partitions with several nonzero idempotents.",
+      "quantifiers": "The two factors can be any parameters over the same point ring, with the coefficient identity at every graph automorphism υ.",
+      "scope_and_credit": "The multiplication law is the convolution formalized for the paired family in the TrureTuring ring proof.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The formulas cover identity maps, repeated base change and maps into the zero ring.",
+      "clause": "entrywise-base-change",
+      "conclusion": "The isomorphisms are natural and the automorphism maps satisfy the identity and composition laws.",
+      "definitions": "baseChange is a monoid homomorphism between the actual automorphism groups. Matrix.map g applies g to each entry, and the parameter condition applies g to the scalar and all partition entries.",
+      "dependencies": "The pinned baseChange_matrix and mapParametersHom_apply declarations give the entrywise formulas. Matrix injectivity lets the adapter transport the functor laws.",
+      "hypotheses": "R, S and T are arbitrary commutative K-algebras in the point universe with unital K-algebra morphisms.",
+      "nonvacuity": "A projection from a product K-algebra to one factor reads precisely that factor's permutation parameter.",
+      "quantifiers": "For every K-algebra map g and every source automorphism or parameter pair, with composition tested also for each subsequent map h.",
+      "scope_and_credit": "This is the base-change result for the paired family, verified in PairedDigraphAutomorphismFunctor at the cited pin.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For m = 2 the scalar factor reduces to K. A characteristic dividing m−1 can give a nonreduced root factor, which the point functor detects.",
+      "clause": "coordinate-representation",
+      "conclusion": "The equivalence identifies the represented set of points with the underlying automorphism set and commutes with postcomposition and entrywise base change.",
+      "definitions": "KMVPairedCoordinateRing is AdjoinRoot of X^(m−1)−1 tensored over K with the pointwise function ring on the finite graph group. Points are K-algebra maps from that tensor product.",
+      "dependencies": "The pinned coordinatePointEquiv and coordinatePointEquiv_natural establish the equivalence and naturality. The implementation evaluates both tensor factors before applying the classified action.",
+      "hypotheses": "The same graph and arity hypotheses suffice for the presentation over any base field.",
+      "nonvacuity": "The root generator can be evaluated at 1 and the graph factor at the identity, giving the identity point over each R.",
+      "quantifiers": "Every commutative K-algebra R has a point equivalence, and naturality holds for all K-algebra maps.",
+      "scope_and_credit": "The frozen representation statement is for the underlying functor. The additional multiplication of coordinate points is proved upstream in coordinatePointEquiv_mul.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "55178ebb5264795585357dd85bd6d68557f2ca787f91cbb133546bfe8a6e5f52",
+  "repository": "lean4human/L4H-20261208-153318-4FBD-PairedMAryGraphAut",
+  "reviewer_operation": "site-review-OdVQOaiXadh9zL62n276L4v8ha-lYRCSvEss-fRwNI0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen registration explicitly limits the broad second interrogative of Question 43 to the unweighted paired construction. Its equations are the m-ary version of the two basis equations in Theorem 10, with the same direction on edges. Within the registered scope, the manuscript and Target.lean agree on the graph and field hypotheses, every commutative coefficient algebra, the full linear automorphism subgroup, unique parameters, the forward basis action, convolution, all change-of-coefficients laws and the natural coordinate representation. The survey and the original Question 4.7 support the separate embedding record. The fixed TrureTuring dossier supplies the precise specialization and the formal result.",
+  "source_digest": "9be91c35d27044510aba30a0ce79f853ad06c2f947edae0c0a49470613184258",
+  "target_id": "proposition"
+}

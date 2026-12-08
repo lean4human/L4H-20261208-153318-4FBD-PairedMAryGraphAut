@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(K\\) be a field, \\(m\\ge 2\\) an integer, and \\(\\Gamma\\) a finite nonempty strongly connected digraph without loops, with vertex set \\(V\\).",
+      "id": "graph-field-arity",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (V : Type v) [Fintype V] [DecidableEq V] [Nonempty V]\n    (E : V → V → Prop) [DecidableRel E],\n    (∀ v, ¬ E v v) → (∀ v w, Relation.ReflTransGen E v w) →\n    ∀ (m : ℕ), 2 ≤ m → ∀ (K : Type u) [Field K], Nonempty (KMVPairedClassification.{v, u, w} E m K)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The paired \\(m\\)-ary evolution algebra \\(A_{\\Gamma,m}\\) has basis \\((e_v,f_v)_{v\\in V}\\). Its symmetric \\(m\\)-linear product is zero on a basis tuple whose entries are not all equal. With \\(x^{[m]}\\) denoting the product with \\(x\\) in all \\(m\\) slots, its other basis products are\n\\[\ne_v^{[m]}=e_v+f_v+\\sum_{v\\to w}e_w,\\qquad f_v^{[m]}=e_v.\n\\]",
+      "id": "paired-multilinear-product",
+      "lean_fragment": "abbrev KMVPairedSpace (V : Type v) (R : Type w) := (V ⊕ V) → R\n\ndef KMVPairedProduct {V : Type v} {R : Type w} [Fintype V] [DecidableEq V] [CommRing R]\n    (E : V → V → Prop) [DecidableRel E] {m : ℕ}\n    (x : Fin m → KMVPairedSpace V R) : KMVPairedSpace V R :=\n  let diagonal := fun i : V ⊕ V => ∏ k, x k i\n  Sum.elim\n    (fun w => diagonal (.inl w) + (∑ v, if E v w then diagonal (.inl v) else 0) +\n      diagonal (.inr w))\n    (fun w => diagonal (.inl w))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let \\(H=\\operatorname{Aut}(\\Gamma)\\), with group multiplication given by composition. Write \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\) for the group of \\(R\\)-linear equivalences preserving the \\(m\\)-linear product.",
+      "id": "actual-automorphisms",
+      "lean_fragment": "def KMVPairedAut {V : Type v} {R : Type w} [Fintype V] [DecidableEq V] [CommRing R]\n    (E : V → V → Prop) [DecidableRel E] (m : ℕ) :\n    Subgroup (KMVPairedSpace V R ≃ₗ[R] KMVPairedSpace V R) where\n  carrier := { f | ∀ x, f (KMVPairedProduct E (m := m) x) = KMVPairedProduct E (f ∘ x) }\n  one_mem' := by\n    intro x\n    rfl\n  mul_mem' := by\n    intro f g hf hg x\n    change f (g (KMVPairedProduct E (m := m) x)) = KMVPairedProduct E (f ∘ (g ∘ x))\n    rw [hg x, hf (g ∘ x)]\n  inv_mem' := by\n    intro f hf x\n    apply f.injective\n    change f (f.symm (KMVPairedProduct E (m := m) x)) = f (KMVPairedProduct E (f.symm ∘ x))\n    rw [hf (f.symm ∘ x)]\n    simp [Function.comp_def]\n\nabbrev KMVPairedMatrix {V : Type v} {R : Type w} [Fintype V] [DecidableEq V] [CommRing R]\n    {E : V → V → Prop} [DecidableRel E] {m : ℕ}\n    (f : KMVPairedAut (R := R) E m) : Matrix (V ⊕ V) (V ⊕ V) R :=\n  LinearMap.toMatrix' f.val.toLinearMap\n\ndef KMVGraphAut {V : Type v} (E : V → V → Prop) : Subgroup (Equiv.Perm V) where\n  carrier := {σ | ∀ x y, E (σ x) (σ y) ↔ E x y}\n  one_mem' := by intro x y; rfl\n  mul_mem' := by\n    intro σ τ hσ hτ x y\n    exact (hσ (τ x) (τ y)).trans (hτ x y)\n  inv_mem' := by\n    intro σ hσ x y\n    change E (σ.symm x) (σ.symm y) ↔ E x y\n    simpa only [Equiv.apply_symm_apply] using (hσ (σ.symm x) (σ.symm y)).symm",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every commutative \\(K\\)-algebra \\(R\\), does the rule\n\\[\ne_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma e_{\\sigma(v)},\\qquad\nf_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma f_{\\sigma(v)}\n\\]\ngive a group isomorphism from the pairs \\((z,q)\\) onto \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\), where \\(z\\in R^\\times\\) satisfies \\(z^{m-1}=1\\), and \\(q=(q_\\sigma)_{\\sigma\\in H}\\) is a family in \\(R\\) satisfying \\(q_\\sigma^2=q_\\sigma\\), \\(q_\\sigma q_\\tau=0\\) for \\(\\sigma\\ne\\tau\\), and \\(\\sum_{\\sigma\\in H}q_\\sigma=1\\)?",
+      "id": "root-partition-action",
+      "lean_fragment": "  parameterGroup (R : Type w) [CommRing R] [Algebra K R] : Group (KMVPairedParameters E R m)\n  classify (R : Type w) [CommRing R] [Algebra K R] :\n    letI := parameterGroup R\n    KMVPairedParameters E R m ≃* KMVPairedAut (R := R) E m\n  matrix_classify (R : Type w) [CommRing R] [Algebra K R]\n      (p : KMVPairedParameters E R m) (i j : V ⊕ V) :\n    KMVPairedMatrix (classify R p) i j =\n      (p.1.val : R) * ∑ σ : KMVGraphAut E,\n        if j = (Equiv.sumCongr σ.val σ.val).symm i then p.2.val σ else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The required law is\n\\[\n(z,q)(w,r)=(zw,s),\\qquad s_\\upsilon=\\sum_{\\sigma\\in H}q_\\sigma r_{\\sigma^{-1}\\upsilon}.\n\\]",
+      "id": "parameter-convolution",
+      "lean_fragment": "  mul_parameters (R : Type w) [CommRing R] [Algebra K R] (p q : KMVPairedParameters E R m) :\n    letI := parameterGroup R\n    (((p * q).1.val : R) = (p.1.val : R) * (q.1.val : R)) ∧\n      ∀ υ, (p * q).2.val υ = ∑ σ : KMVGraphAut E, p.2.val σ * q.2.val (σ⁻¹ * υ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every \\(K\\)-algebra homomorphism \\(g:R\\to S\\), the isomorphisms should commute with entrywise application of \\(g\\) to the automorphism matrices and with \\((z,q)\\mapsto(g(z),(g(q_\\sigma))_{\\sigma\\in H})\\) on the parameters.",
+      "id": "entrywise-base-change",
+      "lean_fragment": "  baseChange {R S : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      (g : R →ₐ[K] S) : KMVPairedAut (R := R) E m →* KMVPairedAut (R := S) E m\n  matrix_baseChange {R S : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      (g : R →ₐ[K] S) (f : KMVPairedAut (R := R) E m) :\n    KMVPairedMatrix (baseChange g f) = (KMVPairedMatrix f).map g\n  baseChange_id {R : Type w} [CommRing R] [Algebra K R]\n      (f : KMVPairedAut (R := R) E m) :\n    baseChange (AlgHom.id K R) f = f\n  baseChange_comp {R S T : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      [CommRing T] [Algebra K T] (g : R →ₐ[K] S) (h : S →ₐ[K] T)\n      (f : KMVPairedAut (R := R) E m) :\n    baseChange (h.comp g) f = baseChange h (baseChange g f)\n  natural {R S : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      (g : R →ₐ[K] S) (p : KMVPairedParameters E R m) :\n    let q := (classify S).symm (baseChange g (classify R p))\n    (q.1.val : S) = g (p.1.val : R) ∧ ∀ σ, q.2.val σ = g (p.2.val σ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does the underlying functor of points admit a natural representation by \\(K[Z]/(Z^{m-1}-1)\\otimes_K K^H\\), where \\(K^H\\) is the algebra of functions from \\(H\\) to \\(K\\) with pointwise operations?",
+      "id": "coordinate-representation",
+      "lean_fragment": "  coordinatePoint (R : Type w) [CommRing R] [Algebra K R] :\n    (KMVPairedCoordinateRing E K m →ₐ[K] R) ≃ KMVPairedAut (R := R) E m\n  coordinate_natural {R S : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      (g : R →ₐ[K] S) (p : KMVPairedCoordinateRing E K m →ₐ[K] R) :\n    coordinatePoint S (g.comp p) = baseChange g (coordinatePoint R p)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-0d5a0ef5fb1e6fe467b45777e78d2bf1eef4046f",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target specializes the automorphism-group-scheme part to the unweighted paired construction. It asks for the full natural classification over commutative coefficient algebras, its group law and the representing algebra of the underlying point functor.",
+      "credit": "Ivan Kaygorodov, Cándido Martín González and Antonio Viruel posed the survey question in arXiv:2610.22248v1 and proved the binary field-valued calculation in Theorem 10. Costoya, Fernández Ouaridi and Viruel's cited Question 4.7 concerns the embedding interrogative. Elduque and Labra give the binary graph exact sequence. TrureTuring supplies the fixed m-ary paired specialization and Lean proof at commit 6c7958c1a9364a81a5d84f1ec67bd3484a2915ea.",
+      "motivation": "Question 43 asks which graph, automorphism-group-scheme and universality results extend to m-ary evolution algebras. Theorem 10 gives the paired graph construction in binary arity.",
+      "statement": "Let \\(H=\\operatorname{Aut}(\\Gamma)\\), with group multiplication given by composition. Write \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\) for the group of \\(R\\)-linear equivalences preserving the \\(m\\)-linear product. For every commutative \\(K\\)-algebra \\(R\\), does the rule\n\\[\ne_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma e_{\\sigma(v)},\\qquad\nf_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma f_{\\sigma(v)}\n\\]\ngive a group isomorphism from the pairs \\((z,q)\\) onto \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\), where \\(z\\in R^\\times\\) satisfies \\(z^{m-1}=1\\), and \\(q=(q_\\sigma)_{\\sigma\\in H}\\) is a family in \\(R\\) satisfying \\(q_\\sigma^2=q_\\sigma\\), \\(q_\\sigma q_\\tau=0\\) for \\(\\sigma\\ne\\tau\\), and \\(\\sum_{\\sigma\\in H}q_\\sigma=1\\)? The required law is\n\\[\n(z,q)(w,r)=(zw,s),\\qquad s_\\upsilon=\\sum_{\\sigma\\in H}q_\\sigma r_{\\sigma^{-1}\\upsilon}.\n\\]\nFor every \\(K\\)-algebra homomorphism \\(g:R\\to S\\), the isomorphisms should commute with entrywise application of \\(g\\) to the automorphism matrices and with \\((z,q)\\mapsto(g(z),(g(q_\\sigma))_{\\sigma\\in H})\\) on the parameters.\n\nDoes the underlying functor of points admit a natural representation by \\(K[Z]/(Z^{m-1}-1)\\otimes_K K^H\\), where \\(K^H\\) is the algebra of functions from \\(H\\) to \\(K\\) with pointwise operations?",
+      "title": "The automorphism group functor of paired m-ary evolution algebras from strongly connected digraphs (KMV Question 43)"
+    },
+    "zh": {
+      "contribution": "冻结目标将自同构群方案分支落实为无权配对构造，要求对任意交换系数代数给出自然的完整分类、群律及底层点函子的表示代数。",
+      "credit": "Ivan Kaygorodov、Cándido Martín González 和 Antonio Viruel 在 arXiv:2610.22248v1 提出综述第 43 问，并在定理 10 给出二元域值计算。综述所引 Costoya、Fernández Ouaridi 与 Viruel 的第 4.7 问对应嵌入子问。Elduque 与 Labra 给出了二元图相关正合列。TrureTuring 提供了固定的 m 元配对特化及 Lean 证明，提交为 6c7958c1a9364a81a5d84f1ec67bd3484a2915ea。",
+      "motivation": "第 43 问询问哪些关于图、自同构群方案及普适性的结果能推广到 m 元演化代数。定理 10 给出了二元配对图构造。",
+      "statement": "令 \\(H=\\operatorname{Aut}(\\Gamma)\\)，群乘法为映射复合。记 \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\) 为保持 \\(m\\) 重线性积的 \\(R\\) 线性自同构群。对每个交换 \\(K\\) 代数 \\(R\\)，公式\n\\[\ne_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma e_{\\sigma(v)},\\qquad\nf_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma f_{\\sigma(v)}\n\\]\n是否给出从参数对 \\((z,q)\\) 到 \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\) 的群同构？其中 \\(z\\in R^\\times\\) 满足 \\(z^{m-1}=1\\)，而 \\(q=(q_\\sigma)_{\\sigma\\in H}\\) 是 \\(R\\) 中满足 \\(q_\\sigma^2=q_\\sigma\\)、\\(\\sigma\\ne\\tau\\) 时 \\(q_\\sigma q_\\tau=0\\) 以及 \\(\\sum_{\\sigma\\in H}q_\\sigma=1\\) 的族。参数的群律为\n\\[\n(z,q)(w,r)=(zw,s),\\qquad s_\\upsilon=\\sum_{\\sigma\\in H}q_\\sigma r_{\\sigma^{-1}\\upsilon}.\n\\]\n对每个 \\(K\\) 代数同态 \\(g:R\\to S\\)，这些同构应与自同构矩阵逐项应用 \\(g\\) 及参数映射 \\((z,q)\\mapsto(g(z),(g(q_\\sigma))_{\\sigma\\in H})\\) 相容。\n\n底层点函子是否可由 \\(K[Z]/(Z^{m-1}-1)\\otimes_K K^H\\) 自然表示？这里 \\(K^H\\) 是从 \\(H\\) 到 \\(K\\) 的函数按逐点运算构成的代数。",
+      "title": "强连通有向图的配对 m 元演化代数的自同构群函子（KMV 问题 43）"
+    }
+  },
+  "repository": "lean4human/L4H-20261208-153318-4FBD-PairedMAryGraphAut",
+  "review_scope": {
+    "boundary_cases": "Arity two, the singleton digraph, zero rings, disconnected coefficient rings, nonreduced coefficient rings and fields of arbitrary characteristic are covered.",
+    "correspondence": {
+      "conclusion": "The classification is a group equivalence with the stated basis action and convolution. It is natural under entrywise base change, and the tensor-product algebra represents the underlying points naturally.",
+      "correspondence": "Expanding in the paired basis gives the Lean coordinate block. The inverse-index condition on the matrix gives the forward action on basis vectors. The partition, convolution, map on points and representing algebra agree in the English manuscript, Chinese registration and Lean target.",
+      "definitions": "The natural basis is indexed by V ⊕ V. Coordinate products and the paired block give the multilinear product. The automorphism subgroup consists of all linear equivalences preserving it. Directed graph automorphisms preserve and reflect the vertex relation.",
+      "hypotheses": "The graph is finite, nonempty, strongly connected and loopless, the arity is at least two and K is a field. The point rings are all commutative K-algebras.",
+      "reviewer": "site-review-OdVQOaiXadh9zL62n276L4v8ha-lYRCSvEss-fRwNI0",
+      "scope": "This registration covers the automorphism functor of the specified unweighted paired construction within Question 43's second interrogative. The first interrogative has its own embedding record. The general graph, universality and other-construction realizability questions extend beyond this specialization.",
+      "source_statement": "Evolution algebras: a survey of results and a list of open problems, arXiv:2610.22248v1, §2.2.6, printed and PDF page 26, Question 43, second interrogative. The paired binary multiplication is equation (3) in Theorem 10, printed and PDF page 10. The fixed TrureTuring problem dossier states the paired specialization."
+    },
+    "dependencies": "The frozen target uses Mathlib alone. The source provenance is the published survey, its cited embedding and binary scheme literature, and the pinned paired TrureTuring dossier. The proof adapter imports PairedDigraphAutomorphismFunctor from that pin.",
+    "domains": "The Lean statement quantifies vertex, field and point types in separate universes. All point rings and all maps in each chosen point universe are included.",
+    "nonvacuity": "A singleton loopless digraph supplies a graph for every arity and field. The identity parameters give actual automorphisms and coordinate points for every coefficient algebra.",
+    "preparer": "site-publication-0d5a0ef5fb1e6fe467b45777e78d2bf1eef4046f",
+    "reviewer": "site-review-OdVQOaiXadh9zL62n276L4v8ha-lYRCSvEss-fRwNI0",
+    "source_sha256": "9be91c35d27044510aba30a0ce79f853ad06c2f947edae0c0a49470613184258",
+    "target_digest": "20a8e213a0dcb1872d0dc8b4efcb7b5c2babf64568683b4e5fb148022e7de063"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ivan Kaygorodov",
+      "Cándido Martín González",
+      "Antonio Viruel"
+    ],
+    "locator": "arXiv:2610.22248v1, §2.2.6, printed p. 26, Question 43, second interrogative, restricted to the paired construction.",
+    "path": "README.md",
+    "prior_credit": "Kaygorodov, Martín González and Viruel give the binary paired algebra and its field-valued automorphism group in Theorem 10. Elduque and Labra give the graph exact sequence for binary perfect evolution algebras. Costoya, Fernández Ouaridi and Viruel's Question 4.7 asks the embedding question. The pinned TrureTuring development proves the ring-valued classification and coordinate representation for the paired m-ary construction.",
+    "revision": "0d5a0ef5fb1e6fe467b45777e78d2bf1eef4046f",
+    "sha256": "9be91c35d27044510aba30a0ce79f853ad06c2f947edae0c0a49470613184258"
+  },
+  "source_digest": "9be91c35d27044510aba30a0ce79f853ad06c2f947edae0c0a49470613184258",
+  "sources": {
+    "README.md": {
+      "sha256": "9be91c35d27044510aba30a0ce79f853ad06c2f947edae0c0a49470613184258"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Fintype.Perm\nimport Mathlib.LinearAlgebra.Matrix.ToLin\nimport Mathlib.RingTheory.AdjoinRoot\nimport Mathlib.RingTheory.Idempotents\nimport Mathlib.RingTheory.RootsOfUnity.Basic\nimport Mathlib.RingTheory.TensorProduct.Pi\n\nopen scoped BigOperators Polynomial TensorProduct\n\nuniverse v u w\n\nabbrev KMVPairedSpace (V : Type v) (R : Type w) := (V ⊕ V) → R\n\ndef KMVPairedProduct {V : Type v} {R : Type w} [Fintype V] [DecidableEq V] [CommRing R]\n    (E : V → V → Prop) [DecidableRel E] {m : ℕ}\n    (x : Fin m → KMVPairedSpace V R) : KMVPairedSpace V R :=\n  let diagonal := fun i : V ⊕ V => ∏ k, x k i\n  Sum.elim\n    (fun w => diagonal (.inl w) + (∑ v, if E v w then diagonal (.inl v) else 0) +\n      diagonal (.inr w))\n    (fun w => diagonal (.inl w))\n\ndef KMVPairedAut {V : Type v} {R : Type w} [Fintype V] [DecidableEq V] [CommRing R]\n    (E : V → V → Prop) [DecidableRel E] (m : ℕ) :\n    Subgroup (KMVPairedSpace V R ≃ₗ[R] KMVPairedSpace V R) where\n  carrier := { f | ∀ x, f (KMVPairedProduct E (m := m) x) = KMVPairedProduct E (f ∘ x) }\n  one_mem' := by\n    intro x\n    rfl\n  mul_mem' := by\n    intro f g hf hg x\n    change f (g (KMVPairedProduct E (m := m) x)) = KMVPairedProduct E (f ∘ (g ∘ x))\n    rw [hg x, hf (g ∘ x)]\n  inv_mem' := by\n    intro f hf x\n    apply f.injective\n    change f (f.symm (KMVPairedProduct E (m := m) x)) = f (KMVPairedProduct E (f.symm ∘ x))\n    rw [hf (f.symm ∘ x)]\n    simp [Function.comp_def]\n\nabbrev KMVPairedMatrix {V : Type v} {R : Type w} [Fintype V] [DecidableEq V] [CommRing R]\n    {E : V → V → Prop} [DecidableRel E] {m : ℕ}\n    (f : KMVPairedAut (R := R) E m) : Matrix (V ⊕ V) (V ⊕ V) R :=\n  LinearMap.toMatrix' f.val.toLinearMap\n\ndef KMVGraphAut {V : Type v} (E : V → V → Prop) : Subgroup (Equiv.Perm V) where\n  carrier := {σ | ∀ x y, E (σ x) (σ y) ↔ E x y}\n  one_mem' := by intro x y; rfl\n  mul_mem' := by\n    intro σ τ hσ hτ x y\n    exact (hσ (τ x) (τ y)).trans (hτ x y)\n  inv_mem' := by\n    intro σ hσ x y\n    change E (σ.symm x) (σ.symm y) ↔ E x y\n    simpa only [Equiv.apply_symm_apply] using (hσ (σ.symm x) (σ.symm y)).symm\n\nnoncomputable instance {V : Type v} [Fintype V] (E : V → V → Prop) :\n    Fintype (KMVGraphAut E) := Fintype.ofFinite _\n\nabbrev KMVPairedParameters {V : Type v} [Fintype V] (E : V → V → Prop)\n    (R : Type w) [CommRing R] (m : ℕ) :=\n  rootsOfUnity (m - 1) R × {q : KMVGraphAut E → R // CompleteOrthogonalIdempotents q}\n\nabbrev KMVPairedCoordinateRing {V : Type v} (E : V → V → Prop) (K : Type u)\n    [CommRing K] (m : ℕ) :=\n  AdjoinRoot (Polynomial.X ^ (m - 1) - 1 : K[X]) ⊗[K] (KMVGraphAut E → K)\n\nstructure KMVPairedClassification {V : Type v} [Fintype V] [DecidableEq V]\n    (E : V → V → Prop) [DecidableRel E] (m : ℕ) (K : Type u) [Field K] where\n  parameterGroup (R : Type w) [CommRing R] [Algebra K R] : Group (KMVPairedParameters E R m)\n  classify (R : Type w) [CommRing R] [Algebra K R] :\n    letI := parameterGroup R\n    KMVPairedParameters E R m ≃* KMVPairedAut (R := R) E m\n  matrix_classify (R : Type w) [CommRing R] [Algebra K R]\n      (p : KMVPairedParameters E R m) (i j : V ⊕ V) :\n    KMVPairedMatrix (classify R p) i j =\n      (p.1.val : R) * ∑ σ : KMVGraphAut E,\n        if j = (Equiv.sumCongr σ.val σ.val).symm i then p.2.val σ else 0\n  mul_parameters (R : Type w) [CommRing R] [Algebra K R] (p q : KMVPairedParameters E R m) :\n    letI := parameterGroup R\n    (((p * q).1.val : R) = (p.1.val : R) * (q.1.val : R)) ∧\n      ∀ υ, (p * q).2.val υ = ∑ σ : KMVGraphAut E, p.2.val σ * q.2.val (σ⁻¹ * υ)\n  baseChange {R S : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      (g : R →ₐ[K] S) : KMVPairedAut (R := R) E m →* KMVPairedAut (R := S) E m\n  matrix_baseChange {R S : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      (g : R →ₐ[K] S) (f : KMVPairedAut (R := R) E m) :\n    KMVPairedMatrix (baseChange g f) = (KMVPairedMatrix f).map g\n  baseChange_id {R : Type w} [CommRing R] [Algebra K R]\n      (f : KMVPairedAut (R := R) E m) :\n    baseChange (AlgHom.id K R) f = f\n  baseChange_comp {R S T : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      [CommRing T] [Algebra K T] (g : R →ₐ[K] S) (h : S →ₐ[K] T)\n      (f : KMVPairedAut (R := R) E m) :\n    baseChange (h.comp g) f = baseChange h (baseChange g f)\n  natural {R S : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      (g : R →ₐ[K] S) (p : KMVPairedParameters E R m) :\n    let q := (classify S).symm (baseChange g (classify R p))\n    (q.1.val : S) = g (p.1.val : R) ∧ ∀ σ, q.2.val σ = g (p.2.val σ)\n  coordinatePoint (R : Type w) [CommRing R] [Algebra K R] :\n    (KMVPairedCoordinateRing E K m →ₐ[K] R) ≃ KMVPairedAut (R := R) E m\n  coordinate_natural {R S : Type w} [CommRing R] [Algebra K R] [CommRing S] [Algebra K S]\n      (g : R →ₐ[K] S) (p : KMVPairedCoordinateRing E K m →ₐ[K] R) :\n    coordinatePoint S (g.comp p) = baseChange g (coordinatePoint R p)\n\n/-- The ring-valued automorphism classification for the paired construction. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type v) [Fintype V] [DecidableEq V] [Nonempty V]\n    (E : V → V → Prop) [DecidableRel E],\n    (∀ v, ¬ E v v) → (∀ v w, Relation.ReflTransGen E v w) →\n    ∀ (m : ℕ), 2 ≤ m → ∀ (K : Type u) [Field K], Nonempty (KMVPairedClassification.{v, u, w} E m K)\n",
+    "state": "preparing",
+    "target_digest": "20a8e213a0dcb1872d0dc8b4efcb7b5c2babf64568683b4e5fb148022e7de063"
+  },
+  "target_id": "proposition"
+}
