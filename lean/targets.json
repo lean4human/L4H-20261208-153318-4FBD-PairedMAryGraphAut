@@ -9,5 +9,35 @@
   "harness_revision": "e23bd358a985e46c85333ec5d51cdba90b7c58e2",
   "repository": "lean4human/L4H-20261208-153318-4FBD-PairedMAryGraphAut",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(H=\\operatorname{Aut}(\\Gamma)\\), with group multiplication given by composition. Write \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\) for the group of \\(R\\)-linear equivalences preserving the \\(m\\)-linear product. For every commutative \\(K\\)-algebra \\(R\\), does the rule\n\\[\ne_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma e_{\\sigma(v)},\\qquad\nf_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma f_{\\sigma(v)}\n\\]\ngive a group isomorphism from the pairs \\((z,q)\\) onto \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\), where \\(z\\in R^\\times\\) satisfies \\(z^{m-1}=1\\), and \\(q=(q_\\sigma)_{\\sigma\\in H}\\) is a family in \\(R\\) satisfying \\(q_\\sigma^2=q_\\sigma\\), \\(q_\\sigma q_\\tau=0\\) for \\(\\sigma\\ne\\tau\\), and \\(\\sum_{\\sigma\\in H}q_\\sigma=1\\)? The required law is\n\\[\n(z,q)(w,r)=(zw,s),\\qquad s_\\upsilon=\\sum_{\\sigma\\in H}q_\\sigma r_{\\sigma^{-1}\\upsilon}.\n\\]\nFor every \\(K\\)-algebra homomorphism \\(g:R\\to S\\), the isomorphisms should commute with entrywise application of \\(g\\) to the automorphism matrices and with \\((z,q)\\mapsto(g(z),(g(q_\\sigma))_{\\sigma\\in H})\\) on the parameters.\n\nDoes the underlying functor of points admit a natural representation by \\(K[Z]/(Z^{m-1}-1)\\otimes_K K^H\\), where \\(K^H\\) is the algebra of functions from \\(H\\) to \\(K\\) with pointwise operations?",
+          "title": "The automorphism group functor of paired m-ary evolution algebras from strongly connected digraphs (KMV Question 43)",
+          "value": "The calculation determines the group functor for an explicit family in every arity, including the scalar roots and the idempotents that allow graph permutations to vary between parts of the coefficient ring."
+        },
+        "zh": {
+          "statement": "令 \\(H=\\operatorname{Aut}(\\Gamma)\\)，群乘法为映射复合。记 \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\) 为保持 \\(m\\) 重线性积的 \\(R\\) 线性自同构群。对每个交换 \\(K\\) 代数 \\(R\\)，公式\n\\[\ne_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma e_{\\sigma(v)},\\qquad\nf_v\\longmapsto z\\sum_{\\sigma\\in H}q_\\sigma f_{\\sigma(v)}\n\\]\n是否给出从参数对 \\((z,q)\\) 到 \\(\\operatorname{Aut}_R(A_{\\Gamma,m}\\otimes_K R)\\) 的群同构？其中 \\(z\\in R^\\times\\) 满足 \\(z^{m-1}=1\\)，而 \\(q=(q_\\sigma)_{\\sigma\\in H}\\) 是 \\(R\\) 中满足 \\(q_\\sigma^2=q_\\sigma\\)、\\(\\sigma\\ne\\tau\\) 时 \\(q_\\sigma q_\\tau=0\\) 以及 \\(\\sum_{\\sigma\\in H}q_\\sigma=1\\) 的族。参数的群律为\n\\[\n(z,q)(w,r)=(zw,s),\\qquad s_\\upsilon=\\sum_{\\sigma\\in H}q_\\sigma r_{\\sigma^{-1}\\upsilon}.\n\\]\n对每个 \\(K\\) 代数同态 \\(g:R\\to S\\)，这些同构应与自同构矩阵逐项应用 \\(g\\) 及参数映射 \\((z,q)\\mapsto(g(z),(g(q_\\sigma))_{\\sigma\\in H})\\) 相容。\n\n底层点函子是否可由 \\(K[Z]/(Z^{m-1}-1)\\otimes_K K^H\\) 自然表示？这里 \\(K^H\\) 是从 \\(H\\) 到 \\(K\\) 的函数按逐点运算构成的代数。",
+          "title": "强连通有向图的配对 m 元演化代数的自同构群函子（KMV 问题 43）",
+          "value": "该计算给出一族具体代数在每种元数下的群函子，并刻画了标量单位根及控制图置换在系数环的不同部分变化的幂等元。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Ivan Kaygorodov",
+          "Cándido Martín González",
+          "Antonio Viruel"
+        ],
+        "locator": "arXiv:2610.22248v1, §2.2.6, printed p. 26, Question 43, second interrogative, restricted to the paired construction.",
+        "path": "README.md",
+        "prior_credit": "Kaygorodov, Martín González and Viruel give the binary paired algebra and its field-valued automorphism group in Theorem 10. Elduque and Labra give the graph exact sequence for binary perfect evolution algebras. Costoya, Fernández Ouaridi and Viruel's Question 4.7 asks the embedding question. The pinned TrureTuring development proves the ring-valued classification and coordinate representation for the paired m-ary construction.",
+        "revision": "0d5a0ef5fb1e6fe467b45777e78d2bf1eef4046f",
+        "sha256": "9be91c35d27044510aba30a0ce79f853ad06c2f947edae0c0a49470613184258"
+      },
+      "state": "preparing",
+      "target_digest": "20a8e213a0dcb1872d0dc8b4efcb7b5c2babf64568683b4e5fb148022e7de063"
+    }
+  }
 }
